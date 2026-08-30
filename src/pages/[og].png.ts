@@ -1,5 +1,11 @@
-import type { APIRoute } from "astro";
+import type { APIRoute, GetStaticPaths } from "astro";
+import { SITE } from "@/config";
 import { generateOgImageForSite } from "@/utils/generateOgImages";
+
+export const getStaticPaths = (() =>
+  SITE.dynamicOgImage
+    ? [{ params: { og: "og" } }]
+    : []) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async () => {
   const buffer = await generateOgImageForSite();

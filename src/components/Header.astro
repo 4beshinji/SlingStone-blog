@@ -6,6 +6,7 @@ import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
 import LinkButton from "./LinkButton.astro";
 import { SITE } from "@/config";
 
@@ -104,6 +105,21 @@ const isActive = (path: string) => {
             )
           }
 
+          <li class="col-span-1 flex items-center justify-center">
+            <LinkButton
+              href="/search"
+              class:list={[
+                "flex justify-center p-3 sm:p-1",
+                { "active-nav [&>svg]:stroke-accent": isActive("/search") },
+              ]}
+              ariaLabel="検索"
+              title="検索"
+            >
+              <IconSearch />
+              <span class="sr-only">検索</span>
+            </LinkButton>
+          </li>
+
           {
             SITE.lightAndDarkMode && (
               <li class="col-span-1 flex items-center justify-center">
@@ -128,7 +144,12 @@ const isActive = (path: string) => {
 </header>
 
 <script>
+  let menuController: AbortController | undefined;
+
   function toggleNav() {
+    menuController?.abort();
+    menuController = new AbortController();
+
     const menuBtn = document.querySelector("#menu-btn");
     const menuItems = document.querySelector("#menu-items");
     const menuIcon = document.querySelector("#menu-icon");
@@ -136,20 +157,25 @@ const isActive = (path: string) => {
 
     if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
 
-    menuBtn.addEventListener("click", () => {
-      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
+    menuBtn.addEventListener(
+      "click",
+      () => {
+        const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
 
-      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-      menuBtn.setAttribute("aria-label", openMenu ? "Open Menu" : "Close Menu");
+        menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
+        menuBtn.setAttribute(
+          "aria-label",
+          openMenu ? "Open Menu" : "Close Menu"
+        );
 
-      menuItems.classList.toggle("hidden");
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
-    });
+        menuItems.classList.toggle("hidden");
+        menuIcon.classList.toggle("hidden");
+        closeIcon.classList.toggle("hidden");
+      },
+      { signal: menuController.signal }
+    );
   }
 
   toggleNav();
-
-  // Runs on view transitions navigation
-  document.addEventListener("astro:after-swap", toggleNav);
+  document.addEventListener("astro:page-load", toggleNav);
 </script>

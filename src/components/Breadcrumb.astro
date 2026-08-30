@@ -28,7 +28,11 @@ if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
     class="font-light [&>li]:inline [&>li:not(:last-child)>a]:hover:text-foreground"
   >
     <li>
-      <a href="/" class="text-foreground-muted">Home</a>
+      <a
+        href="/"
+        class="text-foreground-muted underline decoration-dashed underline-offset-4"
+        >Home</a
+      >
       <span aria-hidden="true" class="text-foreground-muted">&raquo;</span>
     </li>
     {
@@ -50,7 +54,7 @@ if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
           <li>
             <a
               href={`/${breadcrumb}/`}
-              class="text-foreground-subtle capitalize"
+              class="text-foreground-subtle capitalize underline decoration-dashed underline-offset-4"
             >
               {breadcrumb}
             </a>

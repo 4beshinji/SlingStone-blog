@@ -1,6 +1,6 @@
 import satori from "satori";
 import { SITE } from "@/config";
-import loadGoogleFonts from "../loadGoogleFont";
+import loadLocalFonts from "../loadGoogleFont";
 import { OG_DIMENSIONS } from "./constants.js";
 import { ogCard } from "./ogCard.js";
 
@@ -83,9 +83,7 @@ export default async post => {
       width: OG_DIMENSIONS.width,
       height: OG_DIMENSIONS.height,
       embedFont: true,
-      fonts: await loadGoogleFonts(
-        post.data.title + post.data.author + SITE.title + "by"
-      ),
+      fonts: await loadLocalFonts(),
     }
   );
 };

@@ -1,9 +1,16 @@
 services:
   app:
-    image: node:lts
+    build:
+      context: .
+      target: base
+    image: slingstonelog:dev
     ports:
       - 4321:4321
     working_dir: /app
-    command: npm run dev -- --host 0.0.0.0
+    command: pnpm dev --host 0.0.0.0
     volumes:
       - ./:/app
+      - slingstonelog_node_modules:/app/node_modules
+
+volumes:
+  slingstonelog_node_modules:

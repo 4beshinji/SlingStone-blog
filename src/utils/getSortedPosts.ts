@@ -1,9 +1,12 @@
 import type { CollectionEntry } from "astro:content";
-import postFilter from "./postFilter";
+import { BUILD_TIME, isPublishedPost } from "./postFilter";
 
-const getSortedPosts = (posts: CollectionEntry<"blog">[]) => {
+const getSortedPosts = (
+  posts: CollectionEntry<"blog">[],
+  now: Date = BUILD_TIME
+) => {
   return posts
-    .filter(postFilter)
+    .filter(post => isPublishedPost(post, now))
     .sort(
       (a, b) =>
         Math.floor(

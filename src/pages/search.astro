@@ -1,0 +1,50 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Main from "@/layouts/Main.astro";
+import { SITE } from "@/config";
+---
+
+<Layout
+  title={`検索 | ${SITE.title}`}
+  description="SlingStoneLOGの記事を全文検索します。"
+>
+  <Header />
+  <Main pageTitle="検索" pageDesc="記事のタイトルと本文を検索できます。">
+    <label
+      for="pagefind-search-input"
+      class="mb-2 block font-medium text-foreground"
+    >
+      検索キーワード
+    </label>
+    <div id="search" aria-label="記事検索"></div>
+    <noscript>検索機能を利用するにはJavaScriptを有効にしてください。</noscript>
+  </Main>
+  <Footer />
+</Layout>
+
+<script>
+  import { PagefindUI } from "@pagefind/default-ui";
+  import "@pagefind/default-ui/css/ui.css";
+
+  function initializeSearch() {
+    const search = document.querySelector("#search");
+    if (!search || search.childElementCount > 0) return;
+    new PagefindUI({
+      element: "#search",
+      showSubResults: true,
+      translations: {
+        placeholder: "記事を検索",
+        zero_results: "[SEARCH_TERM] に一致する記事はありません",
+        many_results: "[COUNT]件の記事が見つかりました",
+        one_result: "1件の記事が見つかりました",
+        clear_search: "検索をクリア",
+      },
+    });
+    search.querySelector("input")?.setAttribute("id", "pagefind-search-input");
+  }
+
+  initializeSearch();
+  document.addEventListener("astro:page-load", initializeSearch);
+</script>

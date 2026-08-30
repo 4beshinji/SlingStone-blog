@@ -1,15 +1,18 @@
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "./slugify";
-import postFilter from "./postFilter";
+import { BUILD_TIME, isPublishedPost } from "./postFilter";
 
 interface Tag {
   tag: string;
   tagName: string;
 }
 
-const getUniqueTags = (posts: CollectionEntry<"blog">[]) => {
+const getUniqueTags = (
+  posts: CollectionEntry<"blog">[],
+  now: Date = BUILD_TIME
+) => {
   const tags: Tag[] = posts
-    .filter(postFilter)
+    .filter(post => isPublishedPost(post, now))
     .flatMap(post => post.data.tags)
     .map(tag => ({ tag: slugifyStr(tag), tagName: tag }))
     .filter(

@@ -1,73 +1,39 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## Project
 
-## Project Overview
-
-SlingStoneLOG is a blog built with Astro 5 (based on the AstroPaper theme). It deploys to Cloudflare Workers at https://sling-stone-blog.4beshinji.workers.dev/ (custom domain: https://4beshinji.com/). The blog contains Japanese-language content.
+SlingStoneLOG is a Japanese static blog built with Astro 7 and deployed as Cloudflare Workers static assets at <https://4beshinji.com/>.
 
 ## Commands
 
 ```bash
-pnpm dev              # Dev server at localhost:4321
-pnpm build            # Type-check, build, generate Pagefind search index, copy to public/
-pnpm preview          # Preview production build
-pnpm lint             # ESLint
-pnpm format:check     # Prettier check
-pnpm format           # Prettier auto-fix
-pnpm sync             # Regenerate Astro TypeScript types
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm lint
+pnpm format:check
+pnpm astro check
+pnpm test
+pnpm build
+pnpm test:dist
+pnpm test:e2e
+pnpm test:lighthouse
+pnpm audit --prod --audit-level high
+pnpm deploy
 ```
 
-The build command chain: `astro check && astro build && pagefind --site dist && cp -r dist/pagefind public/`
+Run `pnpm build` before generated-output, E2E, or Lighthouse tests.
 
 ## Architecture
 
-### Content System
-- Blog posts are Markdown files in `src/data/blog/` (supports subdirectories for organization)
-- Content collection schema defined in `src/content.config.ts` with Zod validation
-- Posts use glob loader: any `*.md` file under `src/data/blog/` (excluding `_`-prefixed files) is collected
-- Required frontmatter: `pubDatetime`, `title`, `description`
-- Optional frontmatter: `featured`, `draft`, `tags`, `ogImage`, `modDatetime`, `canonicalURL`, `timezone`
-- Draft posts are filtered out in production via `src/utils/postFilter.ts`
+- `src/config.ts`: canonical site identity and feature flags.
+- `src/content.config.ts`: Content Layer collection and frontmatter schema.
+- `src/data/blog/`: Markdown sources; `_`-prefixed entries are ignored.
+- `src/utils/postFilter.ts`: the single publication predicate. Drafts and future posts are excluded in every environment and route.
+- `src/layouts/Layout.astro`: canonical/OG metadata and safe WebSite/BlogPosting JSON-LD.
+- `src/utils/loadGoogleFont.ts`: despite the legacy filename, loads only locked local OFL font files and makes no network requests.
+- `src/pages/search.astro`: Pagefind UI; its index is generated under `dist/pagefind/`.
+- `tests/`: unit, generated-site, Playwright/axe, and local static-server support.
 
-### Site Configuration
-- `src/config.ts` — site metadata (title, author, URL, posts-per-page, feature flags)
-- `src/constants.ts` — social links and share button definitions
-- `astro.config.ts` — Astro plugins, remark/shiki config, Tailwind via Vite plugin
+Publication dates use exact instants; archive display/grouping uses `Asia/Tokyo`. A scheduled GitHub Action rebuilds and deploys every 15 minutes. See `docs/PUBLISHING.md` and `docs/ASSET_POLICY.md`.
 
-### Routing (file-based in `src/pages/`)
-- `/` — home page showing recent posts
-- `/posts/[page]` — paginated post listing
-- `/posts/[slug]` — individual post (also generates per-post OG images via `index.png.ts`)
-- `/tags/` and `/tags/[tag]/[page]` — tag listing and filtered views
-- `/archives/` — all posts archive
-- Dynamic generation: `og.png.ts`, `robots.txt.ts`, `rss.xml.ts`
-
-### Styling
-- Tailwind CSS 4 integrated via `@tailwindcss/vite`
-- Theme colors defined as CSS custom properties in `src/styles/global.css`
-- Light/dark mode toggle via `public/toggle-theme.js` (client-side script)
-
-### OG Image Generation
-- Uses Satori (JSX to SVG) + @resvg/resvg-js (SVG to PNG)
-- Templates in `src/utils/og-templates/` (post.js, site.js)
-- Controlled by `SITE.dynamicOgImage` flag
-
-### Code Block Features (Shiki)
-- Diff notation, line highlighting, word highlighting via `@shikijs/transformers`
-- Custom file name transformer in `src/utils/transformers/fileName.js`
-- Dual themes: `min-light` (light) / `night-owl` (dark)
-
-### Search
-- Pagefind generates a static search index at build time
-- The index is built from `dist/` then copied to `public/pagefind/`
-
-## Deployment
-- **Cloudflare Workers** via `wrangler.jsonc` (serves static `dist/` directory)
-- **CI**: GitHub Actions runs lint, format check, and build on push (Node 22, pnpm 10)
-- **Docker**: Multi-stage Dockerfile available (Node build + nginx serve)
-
-## Conventions
-- Conventional commits (commitizen configured in `cz.yaml`)
-- No `console.*` statements (ESLint rule)
-- Path alias: `@/` maps to `src/`
+Do not change existing article URLs. Keep build-time code offline-capable and use pnpm only.

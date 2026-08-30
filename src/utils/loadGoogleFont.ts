@@ -1,74 +1,46 @@
-async function loadGoogleFont(
-  font: string,
-  text: string,
-  weight: number
-): Promise<ArrayBuffer> {
-  const API = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}&text=${encodeURIComponent(text)}`;
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 
-  const css = await (
-    await fetch(API, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1",
-      },
-    })
-  ).text();
+const require = createRequire(import.meta.url);
 
-  const resource = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/
-  );
+const fontFiles = [
+  {
+    name: "Noto Sans JP",
+    file: "noto-sans-jp-japanese-400-normal.woff",
+    weight: 400,
+    style: "normal",
+  },
+  {
+    name: "Noto Sans JP",
+    file: "noto-sans-jp-japanese-700-normal.woff",
+    weight: 700,
+    style: "normal",
+  },
+] as const;
 
-  if (!resource) throw new Error("Failed to download dynamic font");
-
-  const res = await fetch(resource[1]);
-
-  if (!res.ok) {
-    throw new Error("Failed to download dynamic font. Status: " + res.status);
-  }
-
-  return res.arrayBuffer();
+export interface OgFont {
+  name: string;
+  data: ArrayBuffer;
+  weight: 400 | 700;
+  style: "normal";
 }
 
-async function loadGoogleFonts(
-  text: string
-): Promise<
-  Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
-> {
-  const fontsConfig = [
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 700,
-      style: "bold",
-    },
-    {
-      name: "Noto Sans JP",
-      font: "Noto+Sans+JP",
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "Noto Sans JP",
-      font: "Noto+Sans+JP",
-      weight: 700,
-      style: "bold",
-    },
-  ];
-
-  const fonts = await Promise.all(
-    fontsConfig.map(async ({ name, font, weight, style }) => {
-      const data = await loadGoogleFont(font, text, weight);
-      return { name, data, weight, style };
-    })
-  );
-
-  return fonts;
+function toArrayBuffer(buffer: Buffer): ArrayBuffer {
+  return buffer.buffer.slice(
+    buffer.byteOffset,
+    buffer.byteOffset + buffer.byteLength
+  ) as ArrayBuffer;
 }
 
-export default loadGoogleFonts;
+const fontPromise: Promise<OgFont[]> = Promise.all(
+  fontFiles.map(async ({ name, file, weight, style }) => {
+    const path = require.resolve(`@fontsource/noto-sans-jp/files/${file}`);
+    const data = toArrayBuffer(await readFile(path));
+    return { name, data, weight, style };
+  })
+);
+
+/** Load the repository-locked OFL fonts once per build process. */
+export default function loadLocalFonts(): Promise<OgFont[]> {
+  return fontPromise;
+}

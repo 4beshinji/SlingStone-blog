@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+      quality-tools:
+        dependency-type: development
+        patterns:
+          - "@playwright/*"
+          - "@axe-core/*"
+          - "@lhci/*"
+          - eslint
+          - "eslint-*"
+          - prettier
+          - "prettier-*"
