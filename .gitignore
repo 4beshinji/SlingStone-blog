@@ -26,3 +26,8 @@ pnpm-debug.log*
 # pagefind
 
 public/pagefind
+
+# browser test output
+playwright-report/
+test-results/
+.lighthouseci/

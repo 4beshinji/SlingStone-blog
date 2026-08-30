@@ -1,5 +1,5 @@
-# Ignore Astro files
-*.astro
+# Ignore Astro's generated metadata
+.astro/
 
 # Ignore node_modules directory
 node_modules/

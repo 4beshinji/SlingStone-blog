@@ -4,6 +4,9 @@ permissions:
   contents: read
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     types:
       - opened
@@ -16,7 +19,7 @@ jobs:
   build:
     name: Code standards & build
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 15
 
     strategy:
       matrix:
@@ -28,8 +31,6 @@ jobs:
 
       - name: "📦 Install pnpm"
         uses: pnpm/action-setup@v4
-        with:
-          version: 10.11.1
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
@@ -38,7 +39,7 @@ jobs:
           cache: "pnpm"
 
       - name: "📦 Install dependencies"
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: "🔎 Lint code"
         run: pnpm run lint
@@ -46,5 +47,29 @@ jobs:
       - name: "📝 Checking code format"
         run: pnpm run format:check
 
+      - name: "🧩 Check Astro and TypeScript"
+        run: pnpm astro check
+
+      - name: "🧪 Run unit tests"
+        run: pnpm test
+
       - name: "🚀 Build the project"
         run: pnpm run build
+
+      - name: "🔍 Inspect generated site"
+        run: pnpm test:dist
+
+      - name: "🌐 Install browser"
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: "🌐 Run browser and accessibility tests"
+        run: pnpm test:e2e
+
+      - name: "💡 Check Lighthouse thresholds"
+        run: pnpm test:lighthouse
+
+      - name: "🛡️ Audit production dependencies"
+        run: pnpm audit --prod --audit-level high
+
+      - name: "🧹 Ensure checks did not modify tracked files"
+        run: git diff --exit-code

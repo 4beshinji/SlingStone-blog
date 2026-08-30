@@ -1,0 +1,12 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd
+overrides:
+  "picomatch@<2.3.2": 2.3.2
+  "picomatch@>=4.0.0 <5": 4.0.7
+  "smol-toml@<1.6.1": 1.6.1

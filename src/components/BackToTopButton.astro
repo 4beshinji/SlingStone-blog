@@ -33,56 +33,80 @@ import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
 </div>
 
 <script is:inline data-astro-rerun>
-  /** Scrolls the document to the top when
-   * the "Back to Top" button is clicked. */
-  function backToTop() {
-    const rootElement = document.documentElement;
-    const btnContainer = document.querySelector("#btt-btn-container");
-    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
-    const progressIndicator = document.querySelector("#progress-indicator");
+  {
+    window.__slingstoneBackToTopController?.abort();
+    const backToTopController = new AbortController();
+    window.__slingstoneBackToTopController = backToTopController;
 
-    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
-      return;
+    /** Scrolls the document to the top when
+     * the "Back to Top" button is clicked. */
+    function backToTop() {
+      const rootElement = document.documentElement;
+      const btnContainer = document.querySelector("#btt-btn-container");
+      const backToTopBtn = document.querySelector(
+        "[data-button='back-to-top']"
+      );
+      const progressIndicator = document.querySelector("#progress-indicator");
 
-    // Attach click event handler for back-to-top button
-    backToTopBtn.addEventListener("click", () => {
-      document.body.scrollTop = 0; // For Safari
-      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-    });
+      if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+        return;
 
-    // Handle button visibility according to scroll position
-    let lastVisible = null;
-    function handleScroll() {
-      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
-      const scrollTop = rootElement.scrollTop;
-      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
-
-      progressIndicator.style.setProperty(
-        "background-image",
-        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      // Attach click event handler for back-to-top button
+      backToTopBtn.addEventListener(
+        "click",
+        () => {
+          document.body.scrollTop = 0;
+          document.documentElement.scrollTop = 0;
+        },
+        { signal: backToTopController.signal }
       );
 
-      const isVisible = scrollTop / scrollTotal > 0.3;
+      // Handle button visibility according to scroll position
+      let lastVisible = null;
+      function handleScroll() {
+        const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+        const scrollTop = rootElement.scrollTop;
+        const scrollPercent =
+          scrollTotal > 0 ? Math.floor((scrollTop / scrollTotal) * 100) : 0;
 
-      if (isVisible !== lastVisible) {
-        btnContainer.classList.toggle("opacity-100", isVisible);
-        btnContainer.classList.toggle("translate-y-0", isVisible);
-        btnContainer.classList.toggle("opacity-0", !isVisible);
-        btnContainer.classList.toggle("translate-y-14", !isVisible);
-        lastVisible = isVisible;
+        progressIndicator.style.setProperty(
+          "background-image",
+          `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+        );
+
+        const isVisible = scrollTotal > 0 && scrollTop / scrollTotal > 0.3;
+
+        if (isVisible !== lastVisible) {
+          btnContainer.classList.toggle("opacity-100", isVisible);
+          btnContainer.classList.toggle("translate-y-0", isVisible);
+          btnContainer.classList.toggle("opacity-0", !isVisible);
+          btnContainer.classList.toggle("translate-y-14", !isVisible);
+          lastVisible = isVisible;
+        }
       }
+
+      let ticking = false;
+      document.addEventListener(
+        "scroll",
+        () => {
+          if (!ticking) {
+            window.requestAnimationFrame(() => {
+              handleScroll();
+              ticking = false;
+            });
+            ticking = true;
+          }
+        },
+        { signal: backToTopController.signal, passive: true }
+      );
+      handleScroll();
     }
+    backToTop();
 
-    let ticking = false;
-    document.addEventListener("scroll", () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    });
+    document.addEventListener(
+      "astro:before-swap",
+      () => backToTopController.abort(),
+      { signal: backToTopController.signal, once: true }
+    );
   }
-  backToTop();
 </script>

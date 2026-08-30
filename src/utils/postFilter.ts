@@ -1,11 +1,13 @@
 import type { CollectionEntry } from "astro:content";
-import { SITE } from "@/config";
 
-const postFilter = ({ data }: CollectionEntry<"blog">) => {
-  const isPublishTimePassed =
-    Date.now() >
-    new Date(data.pubDatetime).getTime() - SITE.scheduledPostMargin;
-  return !data.draft && (import.meta.env.DEV || isPublishTimePassed);
-};
+export const BUILD_TIME = new Date();
 
-export default postFilter;
+type PublishablePost = Pick<CollectionEntry<"blog">, "data">;
+
+/** A post becomes public at its exact publication instant. */
+export const isPublishedPost = (
+  { data }: PublishablePost,
+  now: Date = BUILD_TIME
+) => !data.draft && data.pubDatetime.getTime() <= now.getTime();
+
+export default isPublishedPost;
