@@ -25,7 +25,7 @@
     "@fontsource/noto-sans-jp": "5.3.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "7.4.1",
+    "astro": "7.5.3",
     "dayjs": "^1.11.23",
     "lodash.kebabcase": "^4.1.1",
     "remark-collapse": "^0.1.2",
