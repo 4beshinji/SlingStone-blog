@@ -34,6 +34,6 @@ Run `pnpm build` before generated-output, E2E, or Lighthouse tests.
 - `src/pages/search.astro`: Pagefind UI; its index is generated under `dist/pagefind/`.
 - `tests/`: unit, generated-site, Playwright/axe, and local static-server support.
 
-Publication dates use exact instants; archive display/grouping uses `Asia/Tokyo`. A scheduled GitHub Action rebuilds and deploys every 15 minutes. See `docs/PUBLISHING.md` and `docs/ASSET_POLICY.md`.
+Publication dates use exact instants; archive display/grouping uses `Asia/Tokyo`. Cloudflare Workers Builds rebuilds and deploys on every push to `main`, independently of GitHub Actions CI; nothing rebuilds on a schedule, so a future-dated post needs a push or manual rebuild after its publication time. See `docs/PUBLISHING.md` and `docs/ASSET_POLICY.md`.
 
 Do not change existing article URLs. Keep build-time code offline-capable and use pnpm only.

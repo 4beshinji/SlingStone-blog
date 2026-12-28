@@ -9,16 +9,19 @@
 - `modDatetime` は並び替えに利用できますが、公開可否には影響しません。
 - 前倒し猶予は設けません。
 
-静的サイトのため、公開日時を迎えただけでは配信物は変化しません。`.github/workflows/scheduled-publish.yml` が15分ごとに再ビルドとCloudflareデプロイを行うため、通常は公開日時後の最初の成功実行で反映されます。GitHub Actionsの混雑により遅延する場合があります。
+## デプロイ
 
-## GitHub設定
+`main` へpushするたびに、CloudflareのGit連携（Workers Builds）が自動でビルドとデプロイを行います。認証はCloudflare側で完結するため、GitHub Secretsの登録は不要です。
 
-Actionsへ次のSecretsを登録します。
+GitHub ActionsのCIとは独立しており、CIが失敗してもデプロイは止まりません。
 
-- `CLOUDFLARE_API_TOKEN`: 対象Workerを更新できる最小権限のトークン
-- `CLOUDFLARE_ACCOUNT_ID`: 対象アカウントID
+## 予約投稿
 
-初回設定後は `workflow_dispatch` で手動実行し、トップ、代表記事、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`、`/og.png` を確認します。
+静的サイトのため、公開日時を迎えただけでは配信物は変化しません。定期的な再ビルドは行っていないので、未来の `pubDatetime` を指定した記事は、公開日時を過ぎてから `main` へpushするか、Cloudflareのダッシュボードで再ビルドすると公開されます。
+
+## デプロイ後の確認
+
+サイト構成やビルド設定を変更した時は、トップ、代表記事、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`、`/og.png` を確認します。
 
 ## 障害時
 
