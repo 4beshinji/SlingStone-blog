@@ -8,7 +8,7 @@ module.exports = {
         "http://127.0.0.1:4321/posts/pws-cup/okayama/okayama-css/",
         "http://127.0.0.1:4321/tags/",
       ],
-      numberOfRuns: 1,
+      numberOfRuns: 3,
       settings: {
         chromeFlags: "--headless --no-sandbox --disable-dev-shm-usage",
       },

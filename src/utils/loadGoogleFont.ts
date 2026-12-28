@@ -3,16 +3,30 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
+// Fontsource 6 ships Latin glyphs only in the `latin` subset. Satori falls back
+// to the next font in this list for characters the previous one lacks.
 const fontFiles = [
   {
+    name: "Noto Sans JP Latin",
+    file: "noto-sans-jp-latin-400-normal.woff2",
+    weight: 400,
+    style: "normal",
+  },
+  {
+    name: "Noto Sans JP Latin",
+    file: "noto-sans-jp-latin-700-normal.woff2",
+    weight: 700,
+    style: "normal",
+  },
+  {
     name: "Noto Sans JP",
-    file: "noto-sans-jp-japanese-400-normal.woff",
+    file: "noto-sans-jp-japanese-400-normal.woff2",
     weight: 400,
     style: "normal",
   },
   {
     name: "Noto Sans JP",
-    file: "noto-sans-jp-japanese-700-normal.woff",
+    file: "noto-sans-jp-japanese-700-normal.woff2",
     weight: 700,
     style: "normal",
   },

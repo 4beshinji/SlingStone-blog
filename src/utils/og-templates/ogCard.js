@@ -19,6 +19,7 @@ export function ogCard(children) {
           props: {
             style: {
               position: "absolute",
+              boxSizing: "border-box",
               top: "-1px",
               right: "-1px",
               border: `4px solid ${OG_COLORS.border}`,
@@ -33,11 +34,13 @@ export function ogCard(children) {
             },
           },
         },
-        // メインカード
+        // メインカード（影カードより前面に出すため relative が必要）
         {
           type: "div",
           props: {
             style: {
+              position: "relative",
+              boxSizing: "border-box",
               border: `4px solid ${OG_COLORS.border}`,
               background: OG_COLORS.background,
               borderRadius: "4px",

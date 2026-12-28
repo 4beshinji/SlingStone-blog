@@ -7,14 +7,14 @@ Astro 7、Tailwind CSS 4、Pagefindで構成し、Cloudflare Workersの静的ア
 ## 必要な環境
 
 - Node.js 26（`.nvmrc` で指定。CIとCloudflareも同じファイルを参照し、Dockerは `node:26-alpine` を使用）
-- pnpm 11.21.0（`packageManager`で指定。Node 26にCorepackは同梱されません）
+- pnpm 12.31.0（`packageManager`で指定。Node 26にCorepackは同梱されません）
 - Docker経路を使う場合はDockerまたはPodman
 
 ## セットアップ
 
 ```bash
 nvm install
-npm install --global pnpm@11.21.0
+npm install --global pnpm@12.31.0
 pnpm install --frozen-lockfile
 pnpm dev
 ```

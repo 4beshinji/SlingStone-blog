@@ -22,6 +22,7 @@ export default async post => {
             type: "p",
             props: {
               style: {
+                margin: "16px 0",
                 fontSize: 72,
                 fontWeight: "bold",
                 maxHeight: "84%",

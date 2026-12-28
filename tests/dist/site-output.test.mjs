@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import { describe, it } from "node:test";
+import sharp from "sharp";
 
 const dist = resolve("dist");
 const canonicalOrigin = "https://4beshinji.com";
@@ -104,5 +105,27 @@ describe("generated site", () => {
     assert.doesNotMatch(output, /pages\.dev|satnaing\.dev/);
     assert.doesNotMatch(output, /\/posts\/(?:osint\/swimmer\/writeup|soms\/AI_chang2)/i);
     assert.match(await readFile(join(dist, "robots.txt"), "utf8"), /https:\/\/4beshinji\.com\/sitemap-index\.xml/);
+  });
+
+  // A missing glyph or a wrong stacking order still yields a valid PNG, so look
+  // for dark text pixels where the site title, description, and hostname sit.
+  it("renders readable Latin and Japanese text in the site OG image", async () => {
+    const image = join(dist, "og.png");
+    const { width, height } = await sharp(image).metadata();
+    assert.deepEqual({ width, height }, { width: 1200, height: 630 });
+
+    for (const [label, region] of Object.entries({
+      title: { left: 330, top: 215, width: 540, height: 90 },
+      description: { left: 160, top: 335, width: 870, height: 45 },
+      hostname: { left: 860, top: 485, width: 215, height: 45 },
+    })) {
+      const pixels = await sharp(image)
+        .extract(region)
+        .greyscale()
+        .raw()
+        .toBuffer();
+      const dark = pixels.filter(value => value < 64).length;
+      assert.ok(dark / pixels.length > 0.02, `${label} text is not visible`);
+    }
   });
 });

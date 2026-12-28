@@ -35,4 +35,4 @@ timezone: "Asia/Tokyo"
 適用先のドメイン知識で殴り倒す戦法を好みます。
 頼みましたよ。よろしくお願いします。ほんとにね。
 
-![Astro Paper](public/astropaper-og.jpg)
+![Astro Paper](../../public/astropaper-og.jpg)

@@ -35,14 +35,18 @@ export default async () => {
                 {
                   type: "p",
                   props: {
-                    style: { fontSize: 72, fontWeight: "bold" },
+                    style: {
+                      margin: "16px 0",
+                      fontSize: 72,
+                      fontWeight: "bold",
+                    },
                     children: SITE.title,
                   },
                 },
                 {
                   type: "p",
                   props: {
-                    style: { fontSize: 28 },
+                    style: { margin: "16px 0", fontSize: 28 },
                     children: SITE.desc,
                   },
                 },
