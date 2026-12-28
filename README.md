@@ -6,7 +6,7 @@ Astro 7、Tailwind CSS 4、Pagefindで構成し、Cloudflare Workersの静的ア
 
 ## 必要な環境
 
-- Node.js 22.12.0以上（CIとDockerは22.22.1）
+- Node.js 22.22.0以上（CIは22系の最新、Dockerは22.22.1）
 - Corepack
 - pnpm 11.21.0（`packageManager`で固定）
 - Docker経路を使う場合はDockerまたはPodman
