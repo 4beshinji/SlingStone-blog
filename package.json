@@ -38,7 +38,7 @@
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
     "@lhci/cli": "^0.15.1",
-    "@pagefind/default-ui": "^1.5.2",
+    "@pagefind/default-ui": "^1.6.0",
     "@playwright/test": "1.62.1",
     "@shikijs/transformers": "^4.4.3",
     "@tailwindcss/typography": "^0.5.20",
