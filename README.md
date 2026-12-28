@@ -72,12 +72,9 @@ DockerfileはNode、pnpm、nginxを固定し、`pnpm install --frozen-lockfile`�
 
 ## デプロイ
 
-`wrangler.jsonc` は `dist/` をCloudflare Workersの静的アセットとして配信します。初回はCloudflareへ認証したうえで `pnpm deploy` を実行してください。
+`wrangler.jsonc` は `dist/` をCloudflare Workersの静的アセットとして配信します。`main` へpushすると、CloudflareのGit連携（Workers Builds）が自動でビルドとデプロイを行います。
 
-GitHub Actionsの予約公開には、リポジトリSecretsとして次を設定します。
-
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
+手元からデプロイする場合は、Cloudflareへ認証したうえで `pnpm deploy` を実行してください。
 
 CIはpull requestと`main`へのpushで、Lint、整形、型、単体、ビルド、生成物、E2E/a11y、Lighthouse、依存監査を実行します。
 
