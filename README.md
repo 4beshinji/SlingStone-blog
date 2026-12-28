@@ -6,15 +6,15 @@ Astro 7、Tailwind CSS 4、Pagefindで構成し、Cloudflare Workersの静的ア
 
 ## 必要な環境
 
-- Node.js 22.22.0以上（CIは22系の最新、Dockerは22.22.1）
-- Corepack
-- pnpm 11.21.0（`packageManager`で固定）
+- Node.js 26（`.nvmrc` で指定。CIとCloudflareも同じファイルを参照し、Dockerは `node:26-alpine` を使用）
+- pnpm 11.21.0（`packageManager`で指定。Node 26にCorepackは同梱されません）
 - Docker経路を使う場合はDockerまたはPodman
 
 ## セットアップ
 
 ```bash
-corepack enable
+nvm install
+npm install --global pnpm@11.21.0
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -68,7 +68,7 @@ docker run --rm -p 4321:80 slingstonelog
 docker compose up --build
 ```
 
-DockerfileはNode、pnpm、nginxを固定し、`pnpm install --frozen-lockfile`を使います。
+DockerfileはNodeのメジャーバージョンとpnpmのバージョンを指定し、`pnpm install --frozen-lockfile`を使います。
 
 ## デプロイ
 
